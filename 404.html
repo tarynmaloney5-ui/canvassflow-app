@@ -9,6 +9,24 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#1A73E8" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
+    <!-- Added to a phone's home screen, it opens full screen like an app. -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CanvassFlow" />
+    <script>
+      // Phones and tablets only (the same test as isPhoneBrowser in src/desktop.ts); computers are left as they were.
+      (function () {
+        var ua = navigator.userAgent;
+        var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (!ios && !/Android|Mobi/i.test(ua)) return;
+        document.documentElement.className += " cf-phone";
+        // Draw edge to edge (the app keeps clear of the notch itself). On iPhone, maximum-scale also stops Safari
+        // zooming in when a text box is tapped; pinching still zooms there.
+        document
+          .querySelector('meta[name="viewport"]')
+          .setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover" + (ios ? ", maximum-scale=1" : ""));
+      })();
+    </script>
     <!-- The map libraries: fetched while the app itself downloads (src/components/CanvassMap.web.tsx uses them). -->
     <link rel="preload" href="/vendor/leaflet.js" as="script" />
     <link rel="preload" href="/vendor/maplibre.js" as="script" />
@@ -17,6 +35,10 @@
       html, body { height: 100%; }
       body { overflow: hidden; margin: 0; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* On a phone or tablet, behave like the app: no pull-to-reload or bounce, and a long press doesn't select text. */
+      html.cf-phone, .cf-phone body { overscroll-behavior: none; }
+      .cf-phone body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      .cf-phone input, .cf-phone textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
       /* Print / PDF: print the whole page, without the side bar. */
       @media print {
         html, body, #root { height: auto !important; overflow: visible !important; }
@@ -51,6 +73,6 @@
       // Installable desktop app. Some browsers (private windows, embedded ones) refuse service workers: that's fine.
       if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     </script>
-  <script src="/_expo/static/js/web/entry-da594f82a7913db7a8dc5eb50158c75e.js" defer></script>
+  <script src="/_expo/static/js/web/entry-a0e99e3a4c4d3f7dfa4590220719c565.js" defer></script>
 </body>
 </html>
